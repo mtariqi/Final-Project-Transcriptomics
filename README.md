@@ -467,7 +467,18 @@ This study extends RNA-seq method benchmarking by combining empirical simulation
 - Law, C. W., Chen, Y., Shi, W., & Smyth, G. K. (2014). voom: Precision weights unlock linear model analysis tools for RNA-seq read counts. *Genome Biology, 15*, R29. https://doi.org/10.1186/gb-2014-15-2-r29
 - Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: A practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society: Series B, 57*(1), 289–300. https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
 
-Suggested project citation (course project, not a peer-reviewed publication): Eisik, M., & Islam, M. T. (2026). *Beyond independence: Reproduction and critical re-evaluation of RNA-seq differential expression methods under alternative simulation designs and batch confounding* [Course research project]. Northeastern University. https://github.com/mtariqi/Final-Project-Transcriptomics
+## ## Citation
+
+If you use this research software, methodology, or
+computational results, please cite:
+
+Eisik, M., & Islam, M. T. (2026).
+*Beyond independence: Reproduction and critical
+re-evaluation of RNA-seq differential expression methods
+under alternative simulation designs and batch confounding*
+(Version 1.0.1) [Computer software]. Zenodo.
+
+**DOI:** https://doi.org/10.5281/zenodo.25218835
 
 Author contributions and AI-use disclosure should be confirmed by both authors in the final manuscript. No new software license is asserted here; consult repository and source-data terms before redistribution.
 
