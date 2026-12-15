@@ -14,7 +14,7 @@
 [![Audit](https://img.shields.io/badge/Recorded%20audit-PASS-228833)](tables/reviewer_validation/final_audit/audit_summary.csv)
 [![Evaluations](https://img.shields.io/badge/Production%20evaluations-4152-123047)](reports/submission/FINAL_RESEARCH_SUMMARY.md)
 [![Paper](https://img.shields.io/badge/Original%20study-Li%20et%20al.%202022-555555)](https://doi.org/10.1371/journal.pone.0264246)
-
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25218835.svg)](https://doi.org/10.5281/zenodo.25218835)
 **Magali Eisik · Md Tariqul Islam**  
 Northeastern University | BINF-6430 Transcriptomics | Fall 2026  
 Instructor: Dr. Oyeronke Ayansola
