@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software or its research outputs, please cite it using the metadata below."
+title: "Beyond Independence: Reproduction and Critical Re-evaluation of RNA-seq Differential Expression Methods Under Alternative Simulation Designs and Batch Confounding"
+type: software
+authors:
+  - family-names: Eisik
+    given-names: Magali
+    affiliation: Northeastern University
+  - family-names: Islam
+    given-names: Md Tariqul
+    affiliation: Northeastern University
+version: "1.0.0"
+repository-code: "https://github.com/mtariqi/Final-Project-Transcriptomics"
+abstract: >-
+  Reproduction and extension of RNA-seq differential expression benchmarking
+  using the Bottomly mouse transcriptomic dataset. The workflow evaluates
+  DESeq2, edgeR GLM-LRT, edgeR quasi-likelihood and limma-voom across 750
+  simulated datasets and 4,152 production method evaluations, including
+  1,152 batch-adjusted evaluations. It includes Monte Carlo uncertainty
+  estimation, experimental-design identifiability checks, simulation realism
+  diagnostics, publication figures, statistical tables and computational
+  consistency audits.
+keywords:
+  - RNA-seq
+  - transcriptomics
+  - differential expression
+  - bioinformatics
+  - Monte Carlo simulation
+  - false discovery rate
+  - batch effects
+  - computational reproducibility
+  - DESeq2
+  - edgeR
+  - limma-voom
