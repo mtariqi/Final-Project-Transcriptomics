@@ -1,20 +1,22 @@
 <div align="center">
 
+<div align="center">
+
 # Beyond Independence
+
 ### Re-evaluating RNA-seq Differential Expression Methods
 
 **Simulation realism · False discovery control · Batch confounding · Reproducible bioinformatics**
 
-![Research banner](https://capsule-render.vercel.app/api?type=waving&color=0:123047,100:168A91&height=150&section=header&text=RNA-seq%20Benchmarking&fontColor=ffffff&fontSize=38&animation=fadeIn)
-
 [![R](https://img.shields.io/badge/R-4.6.2-276DC3?logo=r&logoColor=white)](https://www.r-project.org/)
 [![Bioconductor](https://img.shields.io/badge/Bioconductor-3.24-168A91)](https://bioconductor.org/)
 [![Python](https://img.shields.io/badge/Python-3.14.4-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Linux](https://img.shields.io/badge/Ubuntu-26.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/)
-[![Audit](https://img.shields.io/badge/Recorded%20audit-PASS-228833)](tables/reviewer_validation/final_audit/audit_summary.csv)
-[![Evaluations](https://img.shields.io/badge/Production%20evaluations-4152-123047)](reports/submission/FINAL_RESEARCH_SUMMARY.md)
-[![Paper](https://img.shields.io/badge/Original%20study-Li%20et%20al.%202022-555555)](https://doi.org/10.1371/journal.pone.0264246)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25878420.svg)](https://doi.org/10.5281/zenodo.25878420)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/)
+
+[![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25878420.svg)](https://doi.org/10.5281/zenodo.25878420)
+
+</div>
+
 **Md Tariqul Islam**  & **Magali Eisik** |
 Northeastern University | BINF-6430 Transcriptomics | Fall 2026  
 Instructor: Dr. Oyeronke Ayansola
