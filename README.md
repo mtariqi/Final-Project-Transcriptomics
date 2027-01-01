@@ -1,94 +1,76 @@
 <div align="center">
 
-<div align="center">
-
 # Beyond Independence
-
 ### Re-evaluating RNA-seq Differential Expression Methods
 
-**Simulation realism · False discovery control · Batch confounding · Reproducible bioinformatics**
+**Simulation realism · False-discovery control · Batch confounding · Reproducible bioinformatics**
 
 [![R](https://img.shields.io/badge/R-4.6.2-276DC3?logo=r&logoColor=white)](https://www.r-project.org/)
 [![Bioconductor](https://img.shields.io/badge/Bioconductor-3.24-168A91)](https://bioconductor.org/)
 [![Python](https://img.shields.io/badge/Python-3.14.4-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/)
+[![Recorded audit](https://img.shields.io/badge/Recorded_audit-PASS-228833)](tables/reviewer_validation/final_audit/audit_summary.csv)
+[![Evaluations](https://img.shields.io/badge/Production_evaluations-4152-123047)](reports/submission/FINAL_RESEARCH_SUMMARY.md)
+[![Original study](https://img.shields.io/badge/Original_study-Li_et_al._2022-555555)](https://doi.org/10.1371/journal.pone.0264246)
+[![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25878420.svg)](https://zenodo.org/records/25878420)
 
-[![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25878420.svg)](https://doi.org/10.5281/zenodo.25878420)
+**Original BINF-6430 course project:** Md Tariqul Islam and Magali Eisik  
+**Research extension:** The draft manuscript has a separate contributor list pending author approval.  
+
+Northeastern University · BINF-6430 Transcriptomics · Fall 2026
 
 </div>
 
-**Md Tariqul Islam**  & **Magali Eisik** |
-Northeastern University | BINF-6430 Transcriptomics | Fall 2026  
-Instructor: Dr. Oyeronke Ayansola
+> **What the benchmark shows.** Batch imbalance helped rank S2 datasets by extreme-event risk. The 15% ridge alert flagged only rank-deficient designs and missed every full-rank event. The probability estimates require independent validation.
+>
+> [Run the risk analysis](#reproduce-the-risk-extension) · [Check the repository](#repository-checks) · [Browse all 17 figures](#figures) · [Release checklist](RELEASE_CHECKLIST.md)
 
-</div>
-
-> **Research status:** Production analyses, internal consistency audit and archive verification completed. Scientific review and independent clean-environment reproduction remain outstanding. Badges describe recorded results, not a live CI service.
-
-**Risk extension** · [Results](#s2-risk-analysis) · [Run the R code](#run-the-risk-analysis-in-r) · [Figures 8–10](#figure-8-probability-regression-tree) · [Reproduction checks](risk-analysis/audit.log)
+The badges describe recorded environments and audit results. The risk extension has its own R environment and audit.
 
 ## Contents
-
 - [Overview](#overview)
-- [Objectives and hypotheses](#objectives-and-hypotheses)
-- [Data and experimental design](#data-and-experimental-design)
+- [Objectives](#objectives)
+- [Data and design](#data-and-design)
 - [Methods](#methods)
-- [Results](#results)
-- [S2 risk analysis](#s2-risk-analysis)
-- [Run the risk analysis in R](#run-the-risk-analysis-in-r)
-- [Figures 1–10](#figure-gallery)
-- [Supplementary figures SF1–SF7](#supplementary-figures)
-- [Discussion](#discussion)
+- [Benchmark results](#benchmark-results)
+- [S2 risk extension](#s2-risk-extension)
+- [Reproduce the risk extension](#reproduce-the-risk-extension)
+- [Reproduce the full benchmark](#reproduce-the-full-benchmark)
+- [Figures](#figures)
 - [Limitations](#limitations)
-- [Repository structure](#repository-structure)
-- [Step-by-step workflow](#step-by-step-workflow)
-- [Reproducibility and submission](#reproducibility-and-submission)
-- [Conclusion](#conclusion)
-- [References and citation](#references-and-citation)
+- [Provenance and citation](#provenance-and-citation)
 
 ## Overview
+This project reproduces selected findings from Li et al. (2022) using Bottomly mouse-striatum RNA-seq data and extends the benchmark to independent negative-binomial simulations (S1), empirical binomial-thinning simulations (S2), batch adjustment and simulation-defined extreme false-discovery events. Historical HPC reproduction is distinct from the four-method local extension.
 
-This BINF-6430 final project reproduces and extends [Li et al. (2022), *An evaluation of RNA-seq differential analysis methods*](https://doi.org/10.1371/journal.pone.0264246), using the Bottomly mouse RNA-seq dataset. The original course workflow and its historical HPC outputs are retained separately from the reviewer-oriented local extension. The extension compares four widely used differential expression (DE) methods under independent negative-binomial and empirical count-based simulations, explicitly quantifying uncertainty, filtering losses, batch identifiability and extreme false discovery events.
-
-| Production datasets | Primary evaluations | Additional adjusted evaluations | Metric checks | Required audit failures |
+| Simulated datasets | Primary method evaluations | Additional batch-adjusted evaluations | Reported metric checks | Required audit failures |
 |---:|---:|---:|---:|---:|
 | 750 | 3,000 | 1,152 | 53,976 | 0 |
 
-**Main finding:** No method dominates all criteria. Batch adjustment can increase power while worsening empirical FDR; identifiability is necessary but not sufficient for improved performance.
+**Main finding:** No single method dominates FDR, power and discrimination. Experimental design and simulation assumptions materially influence interpretation. The event labels describe performance within these simulations.
 
-## Objectives and hypotheses
+## Objectives
+The seven retrospective expectations were: (H1) approximate reproduction of published discovery counts; (H2) greater power with more replication; (H3) challenging error behavior under empirical simulation; (H4) real-data precision changes with batch adjustment; (H5) association of baseline and batch imbalance with FDP; (H6) consistent improvement of FDR and power after adjustment; and (H7) reduction in extreme FDP events. H6 was not supported, and H7 differed by unit of analysis. None was preregistered.
 
-The following are retrospective analytical expectations, not preregistered confirmatory hypotheses.
-
-| ID | Objective / expectation | Evidence and interpretation |
-|---|---|---|
-| H1 | Reproduce published real-data discovery counts approximately | Six of eight comparable historical methods were within 5%; exact equivalence was not established. |
-| H2 | Increasing replication improves detection power | Supported descriptively within the simulated designs. |
-| H3 | Empirical simulations produce more challenging FDR behavior than independent simulations | Supported descriptively; multiple simulator properties differ. |
-| H4 | Batch adjustment improves real-data precision | Supported by residual variance and standard-error diagnostics, not biological truth. |
-| H5 | Baseline and batch imbalance are associated with extreme FDP | Exploratory associations support this expectation; causality is not established. |
-| H6 | Batch adjustment consistently improves simulation FDR and power | Not supported: three methods gain power but have higher pooled FDR. |
-| H7 | Adjustment reduces extreme FDP events | Method-level counts decline, but dataset-level improvement is small and heterogeneous. |
-
-## Data and experimental design
-
-Bottomly et al. (2011) compared mouse striatal expression between C57BL/6J (B6) and DBA/2J (D2). The analyzed matrix contains 11,870 genes and 21 samples after the project input filter.
+## Data and design
+The reference matrix contained 11,870 genes and 21 samples (10 C57BL/6J, 11 DBA/2J). Three batches each contained seven samples:
 
 | Strain | Batch 4 | Batch 6 | Batch 7 | Total |
 |---|---:|---:|---:|---:|
 | B6 | 3 | 4 | 3 | 10 |
 | D2 | 4 | 3 | 4 | 11 |
-| Total | 7 | 7 | 7 | 21 |
 
-| Framework | Replicates per group | Injected DE fractions | Scenarios | Datasets per scenario | Total |
+| Simulator | Samples per group | Injected DE fraction | Scenarios | Replicates/scenario | Datasets |
 |---|---|---|---:|---:|---:|
 | S1: independent NB | 3, 6, 12 | 5%, 10%, 25% | 9 | 50 | 450 |
-| S2: empirical counts | 3, 5 | 5%, 10%, 25% | 6 | 50 | 300 |
-| Total | | | 15 | | 750 |
+| S2: empirical thinning | 3, 5 | 5%, 10%, 25% | 6 | 50 | 300 |
 
-S1 samples 10,000 genes from a D2-calibrated negative-binomial model, with balanced injected log2 fold changes of ±1 and empirical library-size variation. S2 samples real D2 libraries without replacement, randomly allocates balanced groups and injects normally distributed log2 fold changes (SD 0.8) using binomial thinning. S2 preserves aspects of the empirical count structure but does not guarantee equality of baseline expression across groups. The injected truth is an operational benchmark, not complete biological truth.
+S1 sampled 10,000 genes using D2-calibrated negative-binomial means, dispersion and effective library sizes, with injected log2 fold changes of ±1. S2 sampled distinct D2 libraries without replacement within each dataset, assigned them randomly to balanced groups without batch stratification and introduced normally distributed effects (SD 0.8) by binomial thinning. S2 preserves aspects of empirical dependence but does not eliminate pre-existing group differences. **Injected labels are not exhaustive biological truth.**
 
 ## Methods
+Four differential-expression approaches were evaluated: DESeq2 (median-ratio normalization, NB Wald test), edgeR GLM-LRT (TMM, NB likelihood ratio), edgeR QL (TMM, quasi-likelihood F-test) and limma-voom (TMM, precision-weighted moderated linear modeling). The common gene filter was total count ≥10; discoveries used BH-adjusted p ≤0.05. Unadjusted design: `~ group`; adjusted sensitivity design: `~ batch + group` when full rank.
+
+For each evaluation, `FDP = FP / max(TP + FP, 1)`. Empirical FDR is the mean FDP across simulated datasets. Overall TPR includes injected genes removed by filtering; conditional TPR does not. AUROC was calculated using available finite gene-level scores. Monte Carlo intervals are conditional on the simulation generator and reference pool and are not multiplicity-adjusted.
 
 ### Analysis architecture
 
@@ -109,53 +91,24 @@ flowchart TD
     L --> M
     C --> M
     M --> N[Checkpoint and metric audit]
+    H --> P[300 S2 datasets with unadjusted outcomes]
+    P --> Q[Nested validation and held-out predictions]
+    Q --> R[Separate risk audit]
     N --> O[Publication checksums and submission archive]
 ```
 
-### Differential expression models
+## Benchmark results
+### Real-data batch adjustment
+| Method | Unadjusted | Adjusted | Shared | Increase |
+|---|---:|---:|---:|---:|
+| DESeq2 | 1,311 | 1,943 | 1,305 | 48.21% |
+| edgeR GLM-LRT | 1,307 | 2,088 | 1,307 | 59.76% |
+| edgeR QL | 1,145 | 1,908 | 1,144 | 66.64% |
+| limma-voom | 1,017 | 1,785 | 1,016 | 75.52% |
 
-For count-based models, the negative-binomial variance is parameterized as $Var(Y)=\mu+\phi\mu^2$. A log-link model incorporates library normalization offsets and the group effect; adjusted models additionally include batch.
+More discoveries do not establish improved biological accuracy. Precision diagnostics suggest lower residual variance and standard errors after adjustment.
 
-| Method | Normalization / model | Statistical inference |
-|---|---|---|
-| DESeq2 | Median-ratio size factors; NB GLM | Wald test, independent filtering and Cook's diagnostics |
-| edgeR GLM-LRT | TMM; NB GLM | Likelihood ratio test |
-| edgeR QL | TMM; NB quasi-likelihood GLM | Quasi-likelihood F-test |
-| limma-voom | TMM; log-CPM with precision weights | Moderated t-test |
-
-Common analysis filter: gene total count ≥10. Significance: BH-adjusted p-value ≤0.05 (method-specific eligibility rules retained). Primary simulation design: `~ group`; sensitivity design: `~ batch + group`. Real-data models use strain instead of group. A full-rank design and positive residual degrees of freedom are required for adjusted fits.
-
-### Evaluation metrics
-
-| Metric | Definition |
-|---|---|
-| FDP | FP / max(TP + FP, 1) |
-| Empirical FDR | Mean FDP across simulation replicates |
-| Conditional TPR | TP / retained injected DE genes |
-| Overall TPR | TP / all injected DE genes before analysis filtering |
-| Filtering loss | Removed injected DE genes / all injected DE genes |
-| AUROC | Rank-based discrimination using available finite p-values, scored as −log10(max(p, machine minimum)) |
-| MCSE | Replicate standard deviation / square root of replicate count |
-
-Pooled means weight scenarios equally. For independent simulation draws within strata, the estimated pooled MCSE is $\sqrt{\sum_s w_s^2 MCSE_s^2}$. Approximate 95% pooled intervals use a normal critical value; scenario-level summaries use t-based intervals. Paired sensitivity differences are calculated on the same eligible dataset and method before pooling. Intervals are pointwise and not multiplicity-adjusted.
-
-## Results
-
-### 1. Real-data batch adjustment
-
-| Method | Unadjusted DE | Adjusted DE | Shared | Increase | Jaccard |
-|---|---:|---:|---:|---:|---:|
-| DESeq2 | 1,311 | 1,943 | 1,305 | 48.21% | 0.670 |
-| edgeR GLM-LRT | 1,307 | 2,088 | 1,307 | 59.76% | 0.626 |
-| edgeR QL | 1,145 | 1,908 | 1,144 | 66.64% | 0.599 |
-| limma-voom | 1,017 | 1,785 | 1,016 | 75.52% | 0.569 |
-
-Median partial batch R² was approximately 0.250; median residual variance declined by 16.16% and median voom standard error by 10.99%. DESeq2 median dispersion declined by 22.29%. These observations support improved precision, not proven improvement in biological accuracy.
-
-[Source table](tables/publication/Table_02_batch_adjustment.csv)
-
-### 2. Primary simulation benchmark
-
+### Primary simulation benchmark
 Equal weighting across 15 scenarios; 750 datasets per method. Parentheses indicate approximate 95% Monte Carlo intervals for FDR and overall power.
 
 | Method | Empirical FDR | Overall power | AUROC |
@@ -169,19 +122,23 @@ The edgeR QL and limma-voom intervals include the nominal 5% FDR level; this is 
 
 [Full benchmark table](tables/publication/Table_03_benchmark_performance.csv)
 
-### 3. Simulation realism and extreme FDP
+### Extreme FDP and paired batch sensitivity
 
-| Diagnostic | S1 | S2 |
-|---|---:|---:|
-| Datasets | 450 | 300 |
-| Any method FDP >25% | 0 | 37 |
-| Any method FDP >50% | 0 | 22 |
-| All four methods FDP >50% | 0 | 11 |
-| Maximum observed FDP | 15.75% | 90.81% |
+S1: 0/450 datasets had any method FDP >0.50. S2: 22/300 did, and 11/300 had all four methods above 0.50. The maximum reported FDP was 0.158 in S1 and 0.908 in S2. Twelve S2 datasets had rank-deficient adjusted designs; the 288 eligible datasets contributed 1,152 adjusted evaluations.
 
-S2 retained greater residual dependence than S1. Baseline expression imbalance and batch allocation imbalance were positively associated with mean FDP across methods. These exploratory associations may reflect shared input structure and do not isolate causal mechanisms.
+| Method | Adjusted minus unadjusted FDR (pp) | Overall power (pp) | AUROC change |
+|---|---:|---:|---:|
+| DESeq2 | −0.22 | −2.86 | −0.00993 |
+| edgeR GLM-LRT | +3.37 | +2.24 | −0.00531 |
+| edgeR QL | +2.28 | +2.08 | −0.00658 |
+| limma-voom | +2.78 | +2.96 | −0.00400 |
 
-[Extreme FDP source](tables/publication/Table_05_extreme_FDP.csv)
+Changes are equal-scenario means of paired differences. FDR and power changes use percentage points (pp). [Paired estimates and Monte Carlo intervals](tables/reviewer_validation/S2_batch_sensitivity/production/pooled_equal_scenario_paired_differences.csv)
+
+In the paired eligible subset, method-level extreme evaluations declined from 31 to 17, while datasets with at least one extreme method declined from 10 to 9. Method evaluations within a dataset are correlated.
+
+<details>
+<summary>Eligibility by scenario and extreme-event transitions</summary>
 
 ### 4. Paired batch-adjustment sensitivity
 
@@ -226,54 +183,166 @@ Seven dataset-level events resolved, six appeared, three persisted and 272 remai
 
 [Paired extreme-event table](tables/publication/final_integration/Table_04_extreme_FDP_events.csv)
 
-## S2 risk analysis
+</details>
 
-**Can batch allocation help identify simulated datasets with extreme false-discovery proportions?** Among 300 S2 datasets, 22 (7.3%) had FDP above 0.50 for at least one of four unadjusted methods. FDP counts discoveries outside the injected set. Pre-existing expression differences can contribute to this endpoint.
+## S2 risk extension
 
-Each dataset contributed one observation. Ten repeats of stratified five-fold cross-validation kept all four method evaluations together. Four inner folds selected tree complexity by Brier loss and the ridge penalty by binomial deviance using `lambda.1se`. The primary predictors were samples per group, batch total variation (TV) and full rank of the additive design. TV is half the sum of absolute differences between the groups’ batch proportions.
+One S2 dataset was one observation. The binary outcome was whether any of the four unadjusted methods exceeded FDP 0.50. Candidate predictors were samples per group, batch total variation (TV), and additive-design full rank. A depth-two probability regression tree was compared with tuned ridge logistic regression and training-fold prevalence under ten repeats of stratified five-fold cross-validation. Four stratified inner folds selected tree complexity by Brier loss and the ridge penalty by binomial deviance (`lambda.1se`). TV is half the sum of absolute differences in batch proportions between groups. The oracle sensitivity used non-injected truth labels and **must not be used as a deployable predictor**.
 
-| Model | Mean AUROC | Average precision | Brier score ↓ |
+| Model | AUROC | Average precision | Brier ↓ |
 |---|---:|---:|---:|
 | Training-fold prevalence | 0.474 | 0.070 | 0.0680 |
-| Depth-two probability regression tree | 0.864 | 0.255 | 0.0539 |
-| Tuned ridge logistic regression | 0.945 | 0.733 | 0.0330 |
-| Ridge with batch TV alone | 0.954 | 0.775 | 0.0342 |
-| Oracle sensitivity using injection labels | 0.970 | 0.833 | 0.0283 |
+| Probability tree | 0.864 | 0.255 | 0.0539 |
+| Tuned ridge | 0.945 | 0.733 | 0.0330 |
+| TV-only ridge | 0.954 | 0.775 | 0.0342 |
+| Oracle sensitivity | 0.970 | 0.833 | 0.0283 |
 
-Ridge reduced mean Brier loss by **51.5%** relative to training prevalence. TV alone ranked events slightly better. The prevalence score is constant within a fold but varies across folds, so its pooled AUROC can differ from 0.5. Repeat ranges describe split variability. All repeats reuse the same datasets.
+The ridge Brier score was 51.5% lower than the prevalence baseline. Repeated CV estimates reuse datasets and do not constitute independent external validation.
 
-### What the alert bands captured
+| Exploratory ridge band | Extreme events / datasets | Mean predicted risk |
+|---|---:|---:|
+| <5% | 0/205 | 3.1% |
+| 5% to <15% | 10/83 | 7.7% |
+| ≥15% | 12/12 | 77.0% |
 
-| Mean held-out ridge prediction | Datasets with an event | Observed frequency | Mean prediction |
-|---|---:|---:|---:|
-| Below 5% | 0/205 | 0% | 3.1% |
-| 5% to below 15% | 10/83 | 12.0% | 7.7% |
-| At least 15% | 12/12 | 100% | 77.0% |
+**Crucial limitation:** The ≥15% alert identified exactly the 12 rank-deficient designs and missed all ten extreme events in full-rank designs. The 12/12 result describes this sample and cannot establish certainty in new datasets. High AUROC does not mean 94.5% classification accuracy.
 
-The 15% alert identified exactly the 12 rank-deficient designs and missed all 10 full-rank events. The 5% threshold caught all 22 events with 73 false alerts. With only 22 events, the estimated calibration intercept and slope were unstable (ridge 7.34 and 3.85, tree −0.20 and 0.85). The highest band does not establish certainty on new datasets.
+The scores above average ten repeat-specific estimates. The baseline varies across training folds, so pooled AUROC can differ from 0.5. Alert bands use each dataset’s average held-out prediction. The ridge calibration intercept and slope were 7.34 and 3.85. With only ten full-rank events, inner ridge fits in that sensitivity analysis had six positive cases and generated sparse-class warnings.
 
-The full-rank sensitivity retained ten events (AUROC 0.888, average precision 0.263). Six positive cases per inner training set triggered sparse-class warnings in `glmnet`. The oracle analysis uses unavailable truth labels. These internally cross-validated results support checking batch allocation and model rank. External validation is needed before using the bands to select methods or estimate biological error probabilities.
+[Performance](risk-analysis/results/risk/summary.csv) · [Predictions](risk-analysis/results/risk/primary_heldout.csv) · [Calibration](risk-analysis/results/risk/calibration.csv) · [Allocation matrix](risk-analysis/results/risk/matrix.csv) · [Alerts](risk-analysis/results/risk/alerts.csv) · [Method comparisons](risk-analysis/results/risk/method_means.csv)
 
-[Model summary](risk-analysis/results/risk/summary.csv) · [Held-out predictions](risk-analysis/results/risk/primary_heldout.csv) · [Calibration](risk-analysis/results/risk/calibration.csv) · [Alerts](risk-analysis/results/risk/alerts.csv) · [Method comparisons](risk-analysis/results/risk/method_means.csv) · [Audit log](risk-analysis/audit.log)
+## Reproduce the risk extension
 
-## Run the risk analysis in R
-
-From the repository root, use the bundled inputs to rerun the risk models without regenerating the original differential-expression fits. Run in a working copy because the script replaces generated files under `risk-analysis/results/risk/`.
+Start in a new directory. This workflow uses the archived method metrics and simulation diagnostics. It does not require fitting the original differential-expression models.
 
 ```bash
+git clone https://github.com/mtariqi/RNAseq-Risk-Benchmarking.git
+cd RNAseq-Risk-Benchmarking
+git switch --detach v1.1.0
 cd risk-analysis
 sha256sum -c SHA256SUMS
 Rscript -e 'install.packages(c("rpart","glmnet"), repos="https://cloud.r-project.org")'
 Rscript scripts/07_risk_analysis.R
 Rscript scripts/audit.R
-cd ..
 ```
 
-[Analysis code](risk-analysis/scripts/07_risk_analysis.R) · [Audit code](risk-analysis/scripts/audit.R) · [Input provenance](risk-analysis/README.md) · [R session](risk-analysis/results/risk/sessionInfo.txt) · [Figures 8–10 PDF](risk-analysis/results/risk/figures.pdf)
+Check the distributed files before rerunning. The script overwrites files under `results/risk/` in this working copy. Regenerated PDFs can differ in metadata. The install command uses current packages. The recorded run used R 4.5.0, rpart 4.1.24 and glmnet 4.1-8.
 
-The recorded run used R 4.5.0, rpart 4.1.24 and glmnet 4.1-8. The install command uses current packages. A fresh run reproduced all five held-out CSVs and the rendered figure pages. PDF metadata can change on regeneration. The original 53,976 benchmark checks and Zenodo archive predate this separate risk audit.
+[Analysis](risk-analysis/scripts/07_risk_analysis.R) · [R audit](risk-analysis/scripts/audit.R) · [Audit log](risk-analysis/audit.log) · [Session](risk-analysis/results/risk/sessionInfo.txt) · [Risk figures PDF](risk-analysis/results/risk/figures.pdf)
 
-## Figure gallery
+## Repository checks
+
+Run these checks in a fresh checkout of `main` before regenerating any results. The Python utility requires Python 3.9 or later and is part of the documentation update after v1.1.0. It uses the standard library and writes its report outside the checkout.
+
+```bash
+python3 audit_repository.py . --output ../repository_audit.json
+(cd risk-analysis && Rscript scripts/audit.R)
+```
+
+[Python checks](audit_repository.py) cover local README links, figure files, repeated predictions and risk checksums. The R audit recomputes scores and calibration from saved predictions. The original [benchmark audit](tables/reviewer_validation/final_audit/audit_summary.csv) covers 53,976 metric checks separately.
+
+## Reproduce the full benchmark
+
+Use a separate checkout. The original archive excludes raw simulations and model checkpoints. Steps 3–7 require Bottomly inputs and local configuration. Step 2 documents the earlier course workflow. Step 8 records historical packaging.
+
+### Step 1 — Clone and configure
+
+Start from the parent directory of a fresh working copy. Use the tagged snapshot for analysis and the default branch for the updated documentation.
+
+```bash
+git clone https://github.com/mtariqi/RNAseq-Risk-Benchmarking.git
+cd RNAseq-Risk-Benchmarking
+git switch --detach v1.1.0
+```
+
+Recorded production environment: Ubuntu 26.04, R 4.6.2, Bioconductor 3.24, Python 3.14.4. Core R packages: DESeq2 1.54.1, edgeR 5.0.0, limma 4.0.0, BiocParallel 1.48.0, statmod 1.5.2, ggplot2 4.0.5, dplyr 1.2.1, tidyr 1.3.2, patchwork 1.3.2. Python integration requires pandas, numpy and matplotlib.
+
+Inspect [local configuration](config/local.Rprofile), [installer](scripts/00_install_local_environment.R) and [activation script](scripts/00_activate_local_environment.sh) before running. Adapt machine-specific library paths and ensure the Bottomly inputs are available. The environment inventory is not a portable dependency lockfile.
+
+```bash
+source scripts/00_activate_local_environment.sh
+Rscript scripts/00_install_local_environment.R
+python3 -c 'import pandas, numpy, matplotlib'
+mkdir -p logs
+set -o pipefail
+```
+
+### Step 2 — Historical reproduction (HPC workflow)
+
+| Stage | Script |
+|---|---|
+| Load reference data | [01_load_data.R](scripts/01_load_data.R) |
+| Reproduce published results | [02_reproduce_paper.R](scripts/02_reproduce_paper.R) |
+| DE method definitions and testing | [03_de_methods.R](scripts/03_de_methods.R), [03b_test_methods.R](scripts/03b_test_methods.R) |
+| Simulate independent and empirical counts | [04_simulate_S1.R](scripts/04_simulate_S1.R), [04b_simulate_S2.R](scripts/04b_simulate_S2.R) |
+| Run benchmark | [05_run_methods.R](scripts/05_run_methods.R) |
+| Real-data comparison | [06_real_data.R](scripts/06_real_data.R) |
+| Evaluate results | [07_evaluate.R](scripts/07_evaluate.R) |
+
+Historical scripts and Slurm wrappers may contain Explorer HPC-specific paths. Inspect and adapt them before execution. Do not overwrite historical outputs with local extensions. Script 16 is a historical reviewer audit utility, not the final production audit.
+
+### Step 3 — Validate real data and calibrate simulations
+
+Run from the repository root with the local environment activated. Inspect each script's input requirements before execution; stop if any stage fails.
+
+```bash
+Rscript scripts/17_validate_bottomly_design.R
+Rscript scripts/18_batch_adjusted_DE.R
+Rscript scripts/19_batch_effect_diagnostics.R
+Rscript scripts/20_DESeq2_outlier_and_precision.R
+Rscript scripts/21_simulation_inventory_and_validation.R
+Rscript scripts/22_simulation_calibration.R
+```
+
+### Step 4 — Pilot and production simulations
+
+```bash
+Rscript scripts/23_generate_local_simulations.R pilot
+Rscript scripts/24_benchmark_local_simulations.R pilot 2
+Rscript scripts/23_generate_local_simulations.R production
+Rscript scripts/24_benchmark_local_simulations.R production 4
+```
+
+Use fewer workers if memory is constrained. Pilot and production outputs are separate; pilot evaluations are not included in the 4,152 production count. Checkpoints support compatible reruns; do not edit fitting scripts after generating checkpoints without accounting for provenance checks.
+
+### Step 5 — Statistical evaluation and diagnostics
+
+```bash
+Rscript scripts/25_monte_carlo_evaluation.R production
+Rscript scripts/26_simulation_realism_diagnostics.R production
+Rscript scripts/27_generate_publication_figures.R
+```
+
+### Step 6 — Paired batch sensitivity
+
+```bash
+Rscript scripts/27b_S2_batch_adjusted_sensitivity.R smoke 2
+Rscript scripts/27b_S2_batch_adjusted_sensitivity.R production 4
+```
+
+The smoke test is optional for an already validated environment; the production analysis requires the original production datasets and metrics. Review eligibility and failure tables before proceeding.
+
+### Step 7 — Audit and integrate
+
+```bash
+Rscript scripts/28_final_reproducibility_audit.R
+python3 scripts/29_final_publication_integration.py
+```
+
+The audit requires locally generated datasets and checkpoints. A clone containing only tracked summaries is insufficient. Script 28A is a diagnostic utility for historical audit discrepancies, not a mandatory production stage. Script 29 consolidates existing results without refitting.
+
+### Step 8 — Package and verify
+
+Script 30 was executed on `reviewer-revision-v2` at source commit `1c84894`; it explicitly checks the branch name. Do not run it unchanged on `main`. For a new archive, review and adapt its branch/provenance guard in a new development branch, then validate the new archive independently. Preserve the existing verified archive.
+
+```bash
+# Historical packaging command, executed on the revision branch:
+python3 scripts/30_final_submission_package.py
+# Verify the existing archive from its containing directory:
+(cd .. && sha256sum -c BINF6430_Final_Submission_1c84894.zip.sha256)
+```
+
+## Figures
 
 ### Figure 1. Experimental design and batch identifiability
 
@@ -451,213 +520,27 @@ The curves use repeat-averaged predictions for each dataset. The performance tab
 
 </details>
 
-## Discussion
-
-The benchmark illustrates a sensitivity–specificity trade-off: edgeR GLM-LRT yields the highest pooled power but also the highest empirical FDR. Limma-voom has the lowest pooled FDR but lower power. Method choice should therefore reflect the scientific objective and acceptable error rate, rather than a universal ranking.
-
-Empirical simulations expose challenges that independent NB draws may underrepresent, including baseline expression imbalance, residual gene dependence and batch confounding. However, S1 and S2 also differ in effect-size distributions, sample-size grids and count-generation mechanisms. Their differences cannot be attributed exclusively to correlation.
-
-Real-data batch adjustment reduces uncertainty and increases discovery counts. In contrast, the paired S2 experiment shows that adding batch covariates can increase both power and false discoveries. This is compatible with the costs of estimating nuisance parameters in small samples and the limitations of injected truth. It is not evidence that batch adjustment should generally be avoided. Experimental design, balanced allocation and appropriate covariate specification remain essential.
-
 ## Limitations
+- S1 and S2 differ in sample-size grids, effect distributions, data generation and dependence; correlation is not isolated causally.
+- S2 injection labels do not capture pre-existing biological contrasts.
+- The 22 extreme events limit stable risk calibration, particularly within full-rank subsets.
+- Rank deficiency is an estimability constraint, not a calibrated risk probability.
+- Simulation reference subsets reuse the D2 calibration pool.
+- Method-specific score availability affects AUROC gene universes.
+- Monte Carlo intervals are conditional, pointwise and not multiplicity-adjusted.
+- Recorded audit checks do not constitute independent refitting or external biological validation.
 
-- Injected DE labels do not establish complete biological ground truth; baseline differences may remain.
-- Real reference subsets reuse the calibration source, so realism comparisons are not external validation.
-- AUROC uses method-specific available scores; eligible gene universes can differ.
-- Monte Carlo intervals are conditional on the simulator and calibration data, and are not multiplicity-adjusted.
-- Rank-deficient designs cannot separately identify batch and treatment effects.
-- The audit reconstructs metrics from stored outputs; it does not independently refit every model or establish biological validity.
-- Historical HPC results are retained, but original replicate-level checkpoints were unavailable locally.
-- A clean-environment end-to-end rerun, final figure inspection and collaborator approval remain outstanding.
+## Provenance and citation
+[Current repository](https://github.com/mtariqi/RNAseq-Risk-Benchmarking) · [GitHub release](https://github.com/mtariqi/RNAseq-Risk-Benchmarking/releases/tag/v1.1.0) · [Tagged source](https://github.com/mtariqi/RNAseq-Risk-Benchmarking/tree/5a623d79698d5bccb01f437a789227902bdc954c)
 
-## Repository structure
+**Software citation**
 
-```text
-Final-Project-Transcriptomics/
-├── README.md
-├── risk-analysis/                  # R code, inputs, held-out predictions and separate audit
-├── config/                         # Local R configuration
-├── data/raw/                       # Reference inputs (where available)
-├── data/processed/                 # Generated datasets/checkpoints (local)
-├── scripts/                        # Historical and extended workflows
-├── docs/provenance/                # Audit and infrastructure notes
-├── figures/
-│   ├── manuscript/                 # Figures 1–10 and SF1–SF7
-│   ├── reviewer_validation/       # Diagnostic plots
-│   └── publication/
-│       ├── main/                   # Figures 1–6
-│       └── final_integration/      # Earlier production plots
-├── tables/
-│   ├── reviewer_validation/       # Production metrics and audit tables
-│   └── publication/               # Manuscript tables and manifests
-└── reports/
-    ├── reviewer_validation/       # Audit report
-    ├── publication/               # Captions and results summaries
-    └── submission/                # Archive provenance and environment
-```
+Islam, M. T. (2027). *Beyond independence v1.1.0 — Risk-stratified RNA-seq benchmarking and predictive analysis* (Version 1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25878420
 
-## Step-by-step workflow
+The DOI metadata uses the repository name before the rename. Software creator credit follows that record. Course credit and manuscript authorship are separate.
 
-### Step 1 — Clone and configure
+**Original benchmark** · [Zenodo v1.0.1](https://doi.org/10.5281/zenodo.25218835) · [Submission provenance](reports/submission/submission_provenance.json) · [Original archive source](https://github.com/mtariqi/RNAseq-Risk-Benchmarking/tree/1c848947457d4d9d5b10c20fede9071284bbf6d7)
 
-```bash
-git clone https://github.com/mtariqi/Final-Project-Transcriptomics.git
-cd Final-Project-Transcriptomics
-git switch main
-```
+The original submission ZIP has SHA-256 `58c22cfa0b431fbf7f084f4c0c0d7711e8a5f43a7bb3c50a35ebcb2daa2ab4ba`. That checksum applies only to the historical submission ZIP.
 
-Recorded production environment: Ubuntu 26.04, R 4.6.2, Bioconductor 3.24, Python 3.14.4. Core R packages: DESeq2 1.54.1, edgeR 5.0.0, limma 4.0.0, BiocParallel 1.48.0, statmod 1.5.2, ggplot2 4.0.5, dplyr 1.2.1, tidyr 1.3.2, patchwork 1.3.2. Python integration requires pandas, numpy and matplotlib.
-
-Inspect [local configuration](config/local.Rprofile), [installer](scripts/00_install_local_environment.R) and [activation script](scripts/00_activate_local_environment.sh) before running. Adapt machine-specific library paths and ensure the Bottomly inputs are available. The environment inventory is not a portable dependency lockfile.
-
-```bash
-source scripts/00_activate_local_environment.sh
-Rscript scripts/00_install_local_environment.R
-python3 -c 'import pandas, numpy, matplotlib'
-mkdir -p logs
-set -o pipefail
-```
-
-### Step 2 — Historical reproduction (HPC workflow)
-
-| Stage | Script |
-|---|---|
-| Load reference data | [01_load_data.R](scripts/01_load_data.R) |
-| Reproduce published results | [02_reproduce_paper.R](scripts/02_reproduce_paper.R) |
-| DE method definitions and testing | [03_de_methods.R](scripts/03_de_methods.R), [03b_test_methods.R](scripts/03b_test_methods.R) |
-| Simulate independent and empirical counts | [04_simulate_S1.R](scripts/04_simulate_S1.R), [04b_simulate_S2.R](scripts/04b_simulate_S2.R) |
-| Run benchmark | [05_run_methods.R](scripts/05_run_methods.R) |
-| Real-data comparison | [06_real_data.R](scripts/06_real_data.R) |
-| Evaluate results | [07_evaluate.R](scripts/07_evaluate.R) |
-
-Historical scripts and Slurm wrappers may contain Explorer HPC-specific paths. Inspect and adapt them before execution. Do not overwrite historical outputs with local extensions. Script 16 is a historical reviewer audit utility, not the final production audit.
-
-### Step 3 — Validate real data and calibrate simulations
-
-Run from the repository root with the local environment activated. Inspect each script's input requirements before execution; stop if any stage fails.
-
-```bash
-Rscript scripts/17_validate_bottomly_design.R
-Rscript scripts/18_batch_adjusted_DE.R
-Rscript scripts/19_batch_effect_diagnostics.R
-Rscript scripts/20_DESeq2_outlier_and_precision.R
-Rscript scripts/21_simulation_inventory_and_validation.R
-Rscript scripts/22_simulation_calibration.R
-```
-
-### Step 4 — Pilot and production simulations
-
-```bash
-Rscript scripts/23_generate_local_simulations.R pilot
-Rscript scripts/24_benchmark_local_simulations.R pilot 2
-Rscript scripts/23_generate_local_simulations.R production
-Rscript scripts/24_benchmark_local_simulations.R production 4
-```
-
-Use fewer workers if memory is constrained. Pilot and production outputs are separate; pilot evaluations are not included in the 4,152 production count. Checkpoints support compatible reruns; do not edit fitting scripts after generating checkpoints without accounting for provenance checks.
-
-### Step 5 — Statistical evaluation and diagnostics
-
-```bash
-Rscript scripts/25_monte_carlo_evaluation.R production
-Rscript scripts/26_simulation_realism_diagnostics.R production
-Rscript scripts/27_generate_publication_figures.R
-```
-
-### Step 6 — Paired batch sensitivity
-
-```bash
-Rscript scripts/27b_S2_batch_adjusted_sensitivity.R smoke 2
-Rscript scripts/27b_S2_batch_adjusted_sensitivity.R production 4
-```
-
-The smoke test is optional for an already validated environment; the production analysis requires the original production datasets and metrics. Review eligibility and failure tables before proceeding.
-
-### Step 7 — Audit and integrate
-
-```bash
-Rscript scripts/28_final_reproducibility_audit.R
-python3 scripts/29_final_publication_integration.py
-```
-
-The audit requires locally generated datasets and checkpoints. A clone containing only tracked summaries is insufficient. Script 28A is a diagnostic utility for historical audit discrepancies, not a mandatory production stage. Script 29 consolidates existing results without refitting.
-
-### Step 8 — Package and verify
-
-Script 30 was executed on `reviewer-revision-v2` at source commit `1c84894`; it explicitly checks the branch name. Do not run it unchanged on `main`. For a new archive, review and adapt its branch/provenance guard in a new development branch, then validate the new archive independently. Preserve the existing verified archive.
-
-```bash
-# Historical packaging command, executed on the revision branch:
-python3 scripts/30_final_submission_package.py
-# Verify the existing archive from its containing directory:
-(cd .. && sha256sum -c BINF6430_Final_Submission_1c84894.zip.sha256)
-```
-
-## Reproducibility and submission
-
-| Recorded audit item | Result |
-|---|---:|
-| Production evaluations | 4,152 |
-| Checkpoints audited | 1,038 |
-| Reconstructed metric checks | 53,976 |
-| Metric failures | 0 |
-| Pooled Monte Carlo estimates audited | 44 |
-| Required audit failures | 0 |
-| Publication files audited by Script 28 | 44 |
-| Publication checksum checks by Script 30 | 24 |
-| Archive integrity | PASS |
-
-[Final audit report](reports/reviewer_validation/FINAL_REPRODUCIBILITY_AUDIT.md) · [Audit summary](tables/reviewer_validation/final_audit/audit_summary.csv) · [Audit corrections](docs/provenance/SCRIPT_28_AUDIT_CORRECTIONS.md) · [Submission summary](reports/submission/FINAL_RESEARCH_SUMMARY.md) · [SHA-256 manifest](tables/publication/submission/submission_file_manifest.csv)
-
-The initial audit identified numerical discrepancies arising from score-ranking and confidence-interval conventions. The audit implementation was corrected to match the production definitions, without refitting models or relaxing tolerances. The corrected audit passed.
-
-| Archive provenance | Value |
-|---|---|
-| Source snapshot | `1c848947457d4d9d5b10c20fede9071284bbf6d7` |
-| Merged research baseline | `368eb274c8fb7714e4227b80fdd8532b98a580e0` |
-| Archive filename | `BINF6430_Final_Submission_1c84894.zip` |
-| Size | 57.54 MiB |
-| Manifested files | 480 (plus manifest) |
-| SHA-256 | `58c22cfa0b431fbf7f084f4c0c0d7711e8a5f43a7bb3c50a35ebcb2daa2ab4ba` |
-
-The archive is a verified local computational submission snapshot, not a downloadable GitHub release or a self-contained reproduction environment. Raw simulation data and checkpoints are not included. Subsequent README edits do not change the historical archive checksum.
-
-[Pull request #1](https://github.com/mtariqi/Final-Project-Transcriptomics/pull/1) · [R session inventory](reports/submission/R_sessionInfo.txt) · [Python inventory](reports/submission/python_environment.txt)
-
-## Conclusion
-
-This study extends RNA-seq method benchmarking by combining empirical simulation, explicit uncertainty estimation, design-rank diagnostics, paired batch sensitivity and computational consistency verification. No single method provides the best performance on every metric. Batch adjustment should be justified by experimental design and interpreted through both sensitivity and false discovery behavior. Future work should use matched simulation designs, independent reference datasets, balanced batch allocation and clean-environment reproduction.
-
-## References and citation
-
-- Li et al. (2022). *An evaluation of RNA-seq differential analysis methods*. PLOS ONE. https://doi.org/10.1371/journal.pone.0264246
-- Bottomly, D., et al. (2011). Evaluating gene expression in C57BL/6J and DBA/2J mouse striatum using RNA-Seq and microarrays. *PLOS ONE, 6*(3), e17820. https://doi.org/10.1371/journal.pone.0017820
-- Love, M. I., Huber, W., & Anders, S. (2014). Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. *Genome Biology, 15*, 550. https://doi.org/10.1186/s13059-014-0550-8
-- Robinson, M. D., McCarthy, D. J., & Smyth, G. K. (2010). edgeR: A Bioconductor package for differential expression analysis of digital gene expression data. *Bioinformatics, 26*(1), 139–140. https://doi.org/10.1093/bioinformatics/btp616
-- Law, C. W., Chen, Y., Shi, W., & Smyth, G. K. (2014). voom: Precision weights unlock linear model analysis tools for RNA-seq read counts. *Genome Biology, 15*, R29. https://doi.org/10.1186/gb-2014-15-2-r29
-- Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: A practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society: Series B, 57*(1), 289–300. https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
-
-## Citation
-
-**Course project**  
- Eisik, M., & Islam, M. T. (2026). *Beyond independence: Reproduction and critical re-evaluation of RNA-seq differential expression methods under alternative simulation designs and batch confounding* [Course research project]. Northeastern University. https://github.com/mtariqi/Final-Project-Transcriptomics
-
-**Archived research software**
-
-Eisik, M., & Islam, M. T. (2026).
-*Beyond independence: Reproduction and critical
-re-evaluation of RNA-seq differential expression methods
-under alternative simulation designs and batch confounding*
-(Version 1.0.1) [Computer software]. Zenodo.
-
-**DOI:** https://doi.org/10.5281/zenodo.25218835
-
-Author contributions and AI-use disclosure should be confirmed by both authors in the final manuscript. No new software license is asserted here; consult repository and source-data terms before redistribution.
-
----
-<div align="center">
-
-**BINF-6430 · Northeastern University · Fall 2026**  
-Research code, statistical evidence and transparent computational provenance.
-
-</div>
+Key scientific references: [Li et al. (2022)](https://doi.org/10.1371/journal.pone.0264246); [Bottomly et al. (2011)](https://doi.org/10.1371/journal.pone.0017820); [Love et al. (2014)](https://doi.org/10.1186/s13059-014-0550-8); [Law et al. (2014)](https://doi.org/10.1186/gb-2014-15-2-r29).
