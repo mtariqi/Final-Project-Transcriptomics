@@ -1,0 +1,17 @@
+design_diagnostics.csv 32
+normalization_diagnostics.csv 24
+normalization
+RLE        0
+TMM       88
+TMMwsp     0
+Name: warnings, dtype: int64
+factor max diff 0.0
+four_cell_diagnostics.csv 8
+dependence_diagnostics.csv 8
+N           0.000000e+00
+estimate    3.885781e-16
+MCSE        1.049508e-16
+lower       6.106227e-16
+upper       5.551115e-16
+dtype: float64
+PASS 960 rows, 120 dataset retention counts, 48 contrasts

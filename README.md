@@ -23,7 +23,7 @@ Northeastern University · BINF-6430 Transcriptomics · Fall 2026
 
 > **What the benchmark shows.** Batch imbalance helped rank S2 datasets by extreme-event risk. The 15% ridge alert flagged only rank-deficient designs and missed every full-rank event. The probability estimates require independent validation.
 >
-> [Run the risk analysis](#reproduce-the-risk-extension) · [Check the repository](#repository-checks) · [Browse all 17 figures](#figures) · [Release checklist](RELEASE_CHECKLIST.md)
+> [Matched factorial results](#matched-factorial-experiment) · [Run the risk analysis](#reproduce-the-risk-extension) · [Check the repository](#repository-checks) · [Browse the 17 original figures](#figures) · [Release checklist](RELEASE_CHECKLIST.md)
 
 The badges describe recorded environments and audit results. The risk extension has its own R environment and audit.
 
@@ -33,6 +33,7 @@ The badges describe recorded environments and audit results. The risk extension 
 - [Data and design](#data-and-design)
 - [Methods](#methods)
 - [Benchmark results](#benchmark-results)
+- [Matched factorial experiment](#matched-factorial-experiment)
 - [S2 risk extension](#s2-risk-extension)
 - [Reproduce the risk extension](#reproduce-the-risk-extension)
 - [Reproduce the full benchmark](#reproduce-the-full-benchmark)
@@ -184,6 +185,23 @@ Seven dataset-level events resolved, six appeared, three persisted and 272 remai
 [Paired extreme-event table](tables/publication/final_integration/Table_04_extreme_FDP_events.csv)
 
 </details>
+
+## Matched factorial experiment
+
+**How much does batch allocation matter when sample size and effect sizes stay fixed?** In 30 matched blocks we crossed two levels of signed gene dependence with balanced (3:3 in each group) and imbalanced (5:1 versus 1:5) allocation. All designs supported adjustment. The 120 datasets contributed 960 fits, separate from the 4,152 evaluations archived in v1.1.0.
+
+| Method | Mean FDP, unadjusted | Mean FDP, adjusted | Power, adjusted |
+|---|---:|---:|---:|
+| DESeq2 | +65.49 | +0.32 | −19.52 |
+| edgeR LRT | +62.68 | −0.41 | −23.23 |
+| edgeR QL | +49.24 | −0.31 | −26.51 |
+| limma-voom | +50.14 | −0.47 | −25.62 |
+
+Entries are **imbalanced minus balanced** differences in percentage points, averaged over dependence levels. After adjustment, all four pointwise 95% Monte Carlo intervals for the mean false discovery proportion (FDP) contrast included zero. Power remained lower under imbalance. The dependence results are specific to a signed single-factor model and cannot explain the original S1–S2 comparison on their own.
+
+![Matched contrasts for FDP and power by adjustment status](matched-factorial/Figures/Figure_5.png)
+
+[Reproduce the experiment](matched-factorial/) · [960 evaluations](matched-factorial/results/matched_factorial_v2/production/evaluations.csv) · [48 paired contrasts](matched-factorial/results/matched_factorial_v2/production/paired_contrasts.csv) · [Vector figure](matched-factorial/Figures/Figure_5.pdf)
 
 ## S2 risk extension
 
